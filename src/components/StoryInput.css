@@ -1,0 +1,54 @@
+.story-input-container {
+  margin-bottom: 40px;
+}
+
+.story-textarea {
+  width: 100%;
+  padding: 20px;
+  border: 3px solid #e0e0e0;
+  border-radius: 15px;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  resize: vertical;
+  transition: border-color 0.3s;
+}
+
+.story-textarea:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.story-textarea::placeholder {
+  color: #999;
+}
+
+.generate-button {
+  margin-top: 20px;
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 15px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.generate-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+.generate-button:active:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.generate-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
