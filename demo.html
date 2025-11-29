@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소셜스토리 앱 데모 | Social Story App Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .language-toggle {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .language-toggle button {
+            padding: 10px 30px;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .language-toggle button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .language-toggle button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            resize: vertical;
+            font-family: inherit;
+            min-height: 200px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .generate-button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .generate-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .story-display {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+            display: none;
+        }
+
+        .story-display.show {
+            display: block;
+        }
+
+        .story-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .story-header h2 {
+            color: #667eea;
+            font-size: 2rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .visual-card {
+            background: white;
+            border: 4px solid #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .visual-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .card-image-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-emoji {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 3rem;
+            z-index: 10;
+            background: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+        }
+
+        .card-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .print-button {
+            margin: 20px auto;
+            display: block;
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            color: #667eea;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .language-toggle, .generate-button, .print-button, textarea {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌟 소셜스토리 만들기</h1>
+            <p class="subtitle">Social Story Creator for Kids</p>
+        </header>
+
+        <div class="language-toggle">
+            <button class="active" onclick="setLanguage('ko')">한국어</button>
+            <button onclick="setLanguage('en')">English</button>
+        </div>
+
+        <div>
+            <textarea id="storyInput" placeholder="소셜스토리를 입력하세요...
+
+예시:
+나는 친구들과 놀이터에서 놀아요.
+친구가 장난감을 빌려달라고 하면, 나는 '좋아'라고 말해요.
+차례를 기다리는 것은 좋은 행동이에요.
+친구와 함께 노는 것은 즐거워요."></textarea>
+            <button class="generate-button" onclick="generateStory()">✨ 소셜스토리 만들기</button>
+        </div>
+
+        <div id="storyDisplay" class="story-display">
+            <div class="story-header">
+                <h2>📚 내 소셜스토리 | My Social Story</h2>
+            </div>
+            <div id="cardsGrid" class="cards-grid"></div>
+            <button class="print-button" onclick="window.print()">🖨️ Print</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLanguage = 'ko';
+
+        const symbolLibrary = [
+            {keywords: {en: ['happy', 'joy', 'glad', 'cheerful', 'fun', 'enjoy', 'smile', 'laugh'], ko: ['행복', '기쁨', '즐거', '웃', '좋아', '재미']}, emoji: '😊', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FFD700"/><circle cx="35" cy="40" r="5" fill="#000"/><circle cx="65" cy="40" r="5" fill="#000"/><path d="M 30 60 Q 50 75 70 60" stroke="#000" stroke-width="3" fill="none"/></svg>'},
+            {keywords: {en: ['sad', 'cry', 'upset', 'unhappy'], ko: ['슬프', '우', '속상']}, emoji: '😢', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#87CEEB"/><circle cx="35" cy="40" r="5" fill="#000"/><circle cx="65" cy="40" r="5" fill="#000"/><path d="M 30 70 Q 50 55 70 70" stroke="#000" stroke-width="3" fill="none"/></svg>'},
+            {keywords: {en: ['friend', 'play', 'together', 'share'], ko: ['친구', '놀', '함께', '같이']}, emoji: '👫', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="35" cy="30" r="12" fill="#FFB6C1"/><ellipse cx="35" cy="55" rx="15" ry="20" fill="#87CEEB"/><circle cx="65" cy="30" r="12" fill="#FFB6C1"/><ellipse cx="65" cy="55" rx="15" ry="20" fill="#98FB98"/></svg>'},
+            {keywords: {en: ['hello', 'hi', 'greet', 'wave'], ko: ['안녕', '인사', '반가']}, emoji: '👋', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="70" rx="15" ry="8" fill="#FFE4B5"/><rect x="45" y="40" width="10" height="30" fill="#FFE4B5"/><ellipse cx="50" cy="25" rx="8" ry="12" fill="#FFE4B5"/></svg>'},
+            {keywords: {en: ['thank', 'please', 'sorry'], ko: ['감사', '고마', '미안', '죄송']}, emoji: '🙏', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="35" y="30" width="12" height="40" fill="#FFE4B5" transform="rotate(-15 41 50)"/><rect x="53" y="30" width="12" height="40" fill="#FFE4B5" transform="rotate(15 59 50)"/></svg>'},
+            {keywords: {en: ['wait', 'turn', 'patience'], ko: ['기다', '차례', '순서']}, emoji: '⏰', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#000" stroke-width="4"/><circle cx="50" cy="50" r="35" fill="#FFF"/><line x1="50" y1="50" x2="50" y2="25" stroke="#000" stroke-width="3"/></svg>'},
+            {keywords: {en: ['eat', 'food', 'meal', 'lunch'], ko: ['먹', '음식', '밥', '식사']}, emoji: '🍽️', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="none" stroke="#A9A9A9" stroke-width="3"/><path d="M 35 40 Q 50 30 65 40" stroke="#FFD700" stroke-width="3" fill="#FFA500"/></svg>'},
+            {keywords: {en: ['sleep', 'rest', 'nap', 'bed'], ko: ['자', '잠', '쉬', '침대']}, emoji: '😴', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="50" width="60" height="30" rx="5" fill="#4169E1"/><circle cx="40" cy="40" r="15" fill="#FFE4B5"/></svg>'},
+            {keywords: {en: ['school', 'learn', 'study', 'class'], ko: ['학교', '공부', '배우', '수업']}, emoji: '🏫', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="40" width="60" height="40" fill="#FFB6C1"/><polygon points="50,15 15,40 85,40" fill="#FF6347"/><rect x="43" y="55" width="14" height="25" fill="#8B4513"/></svg>'},
+            {keywords: {en: ['playground', 'park', 'outside'], ko: ['놀이터', '공원', '밖']}, emoji: '🎠', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="15" y="70" width="70" height="5" fill="#8B4513"/><rect x="25" y="30" width="5" height="40" fill="#A9A9A9"/><path d="M 25 35 Q 50 15 75 35" stroke="#FFD700" stroke-width="3" fill="none"/></svg>'},
+            {keywords: {en: ['home', 'house', 'family'], ko: ['집', '가족']}, emoji: '🏠', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,20 15,50 85,50" fill="#FF6347"/><rect x="25" y="50" width="50" height="35" fill="#FFE4B5"/><rect x="40" y="60" width="20" height="25" fill="#8B4513"/></svg>'},
+            {keywords: {en: ['listen', 'hear'], ko: ['듣', '귀기울', '집중']}, emoji: '👂', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="20" ry="30" fill="#FFE4B5"/><path d="M 70 40 Q 80 50 70 60" stroke="#FFE4B5" stroke-width="8" fill="none"/></svg>'},
+            {keywords: {en: ['look', 'see', 'watch'], ko: ['보', '눈', '바라']}, emoji: '👀', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="35" cy="50" rx="18" ry="12" fill="#FFF" stroke="#000" stroke-width="2"/><ellipse cx="65" cy="50" rx="18" ry="12" fill="#FFF" stroke="#000" stroke-width="2"/><circle cx="35" cy="50" r="6" fill="#4169E1"/><circle cx="65" cy="50" r="6" fill="#4169E1"/></svg>'},
+            {keywords: {en: ['sit', 'chair', 'seat'], ko: ['앉', '의자']}, emoji: '🪑', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="20" y="40" width="60" height="8" fill="#8B4513"/><rect x="20" y="20" width="60" height="20" fill="#A0522D"/></svg>'},
+            {keywords: {en: ['toy', 'game', 'ball'], ko: ['장난감', '놀이', '공']}, emoji: '🎾', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="#FF6347"/><circle cx="50" cy="50" r="30" fill="#FFD700"/></svg>'},
+            {keywords: {en: ['book', 'read', 'story'], ko: ['책', '읽', '이야기']}, emoji: '📖', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="25" y="25" width="50" height="50" fill="#4169E1"/><path d="M 50 25 L 50 75" stroke="#000" stroke-width="2"/></svg>'},
+            {keywords: {en: ['good', 'great', 'nice', 'well done'], ko: ['좋은', '잘했', '훌륭', '멋진']}, emoji: '👍', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="35" y="50" width="30" height="35" fill="#FFE4B5"/><ellipse cx="50" cy="45" rx="12" ry="18" fill="#FFE4B5" transform="rotate(-20 50 45)"/><circle cx="50" cy="70" r="25" fill="#32CD32"/></svg>'},
+            {keywords: {en: ['love', 'like', 'care'], ko: ['사랑', '좋아해', '애정']}, emoji: '❤️', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M 50 75 Q 20 50 20 35 Q 20 20 35 20 Q 50 20 50 35 Q 50 20 65 20 Q 80 20 80 35 Q 80 50 50 75" fill="#FF1493"/></svg>'}
+        ];
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.querySelectorAll('.language-toggle button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const placeholder = lang === 'ko' ?
+                "소셜스토리를 입력하세요...\n\n예시:\n나는 친구들과 놀이터에서 놀아요.\n친구가 장난감을 빌려달라고 하면, 나는 '좋아'라고 말해요.\n차례를 기다리는 것은 좋은 행동이에요.\n친구와 함께 노는 것은 즐거워요." :
+                "Enter your social story...\n\nExample:\nI play with my friends at the playground.\nWhen a friend asks to borrow a toy, I say 'okay'.\nWaiting for my turn is good behavior.\nPlaying with friends is fun.";
+
+            document.getElementById('storyInput').placeholder = placeholder;
+        }
+
+        function findSymbol(text) {
+            const lowerText = text.toLowerCase();
+            for (const symbol of symbolLibrary) {
+                const keywords = symbol.keywords[currentLanguage];
+                for (const keyword of keywords) {
+                    if (lowerText.includes(keyword.toLowerCase())) {
+                        return symbol;
+                    }
+                }
+            }
+            return {emoji: '💭', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#E0E0E0"/><circle cx="30" cy="35" r="15" fill="#E0E0E0"/></svg>'};
+        }
+
+        function generateStory() {
+            const text = document.getElementById('storyInput').value;
+            if (!text.trim()) return;
+
+            const sentences = text.split(/[.!?。！？\n]+/).map(s => s.trim()).filter(s => s.length > 0);
+            const cardsGrid = document.getElementById('cardsGrid');
+            cardsGrid.innerHTML = '';
+
+            sentences.forEach(sentence => {
+                const symbol = findSymbol(sentence);
+                const card = document.createElement('div');
+                card.className = 'visual-card';
+                card.innerHTML = `
+                    <div class="card-image-container">
+                        <div class="card-emoji">${symbol.emoji}</div>
+                        <div class="card-image">${symbol.svg}</div>
+                    </div>
+                    <div class="card-text">${sentence}</div>
+                `;
+                cardsGrid.appendChild(card);
+            });
+
+            document.getElementById('storyDisplay').classList.add('show');
+        }
+    </script>
+</body>
+</html>
