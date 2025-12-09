@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube 분석기 | YouTube Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .api-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .api-section h2 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .api-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .api-input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .api-input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .api-info {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+
+        .api-info a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .api-info a:hover {
+            text-decoration: underline;
+        }
+
+        .search-section {
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-options label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .search-options select {
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .results-count {
+            font-size: 1.1em;
+            color: #495057;
+        }
+
+        .sort-options {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .sort-options label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .video-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+        }
+
+        .video-thumbnail img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .video-info {
+            padding: 15px;
+        }
+
+        .video-title {
+            font-size: 1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-channel {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .video-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85em;
+            color: #495057;
+        }
+
+        .stat-icon {
+            font-size: 1.1em;
+        }
+
+        .video-insights {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .insight-title {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .insight-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .insight-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-primary {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .engagement-score {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .score-text {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-options {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎥 YouTube 분석기</h1>
+            <p class="subtitle">키워드로 인기 컨텐츠를 찾고 상세한 인사이트를 확인하세요</p>
+        </header>
+
+        <div class="api-section">
+            <h2>🔑 YouTube API 설정</h2>
+            <div class="api-input-group">
+                <input
+                    type="text"
+                    id="apiKeyInput"
+                    placeholder="YouTube Data API v3 키를 입력하세요"
+                    autocomplete="off"
+                >
+                <button class="btn btn-primary" onclick="saveApiKey()">저장</button>
+                <button class="btn btn-secondary" onclick="clearApiKey()">삭제</button>
+            </div>
+            <div class="api-info">
+                💡 API 키가 없으신가요?
+                <a href="https://console.cloud.google.com/apis/credentials" target="_blank">
+                    Google Cloud Console
+                </a>에서 무료로 발급받을 수 있습니다.
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="검색할 키워드를 입력하세요 (예: 리액트 튜토리얼)"
+                    onkeypress="handleSearchKeyPress(event)"
+                >
+                <button class="btn btn-primary" onclick="searchVideos()">🔍 검색</button>
+            </div>
+            <div class="search-options">
+                <label>
+                    결과 수:
+                    <select id="maxResults">
+                        <option value="10">10개</option>
+                        <option value="25" selected>25개</option>
+                        <option value="50">50개</option>
+                    </select>
+                </label>
+                <label>
+                    정렬 기준:
+                    <select id="sortBy" onchange="sortResults()">
+                        <option value="relevance">관련성</option>
+                        <option value="viewCount">조회수</option>
+                        <option value="likeCount">좋아요</option>
+                        <option value="commentCount">댓글 수</option>
+                        <option value="engagement">참여도 점수</option>
+                        <option value="date">최신순</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <div id="messageContainer"></div>
+        <div id="resultsContainer"></div>
+    </div>
+
+    <script>
+        let apiKey = localStorage.getItem('youtube_api_key') || '';
+        let videosData = [];
+
+        // 페이지 로드 시 API 키 확인
+        window.onload = function() {
+            if (apiKey) {
+                document.getElementById('apiKeyInput').value = apiKey;
+                showMessage('API 키가 로드되었습니다.', 'success');
+            }
+        };
+
+        function saveApiKey() {
+            const input = document.getElementById('apiKeyInput');
+            apiKey = input.value.trim();
+
+            if (apiKey) {
+                localStorage.setItem('youtube_api_key', apiKey);
+                showMessage('API 키가 저장되었습니다!', 'success');
+            } else {
+                showMessage('API 키를 입력해주세요.', 'error');
+            }
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem('youtube_api_key');
+            apiKey = '';
+            document.getElementById('apiKeyInput').value = '';
+            showMessage('API 키가 삭제되었습니다.', 'success');
+        }
+
+        function handleSearchKeyPress(event) {
+            if (event.key === 'Enter') {
+                searchVideos();
+            }
+        }
+
+        async function searchVideos() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.trim();
+
+            if (!apiKey) {
+                showMessage('먼저 YouTube API 키를 입력하고 저장해주세요.', 'error');
+                return;
+            }
+
+            if (!query) {
+                showMessage('검색할 키워드를 입력해주세요.', 'error');
+                return;
+            }
+
+            const maxResults = document.getElementById('maxResults').value;
+
+            showLoading();
+
+            try {
+                // 1단계: 검색 API로 비디오 ID 가져오기
+                const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&maxResults=${maxResults}&type=video&key=${apiKey}`;
+                const searchResponse = await fetch(searchUrl);
+
+                if (!searchResponse.ok) {
+                    throw new Error('검색 API 요청 실패');
+                }
+
+                const searchData = await searchResponse.json();
+
+                if (!searchData.items || searchData.items.length === 0) {
+                    showMessage('검색 결과가 없습니다.', 'error');
+                    document.getElementById('resultsContainer').innerHTML = '';
+                    return;
+                }
+
+                // 2단계: 비디오 상세 정보 가져오기
+                const videoIds = searchData.items.map(item => item.id.videoId).join(',');
+                const videosUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${videoIds}&key=${apiKey}`;
+                const videosResponse = await fetch(videosUrl);
+
+                if (!videosResponse.ok) {
+                    throw new Error('비디오 정보 API 요청 실패');
+                }
+
+                const videosDataResponse = await videosResponse.json();
+
+                // 데이터 처리 및 저장
+                videosData = videosDataResponse.items.map(video => {
+                    const stats = video.statistics;
+                    const snippet = video.snippet;
+
+                    return {
+                        id: video.id,
+                        title: snippet.title,
+                        channelTitle: snippet.channelTitle,
+                        thumbnail: snippet.thumbnails.high.url,
+                        publishedAt: new Date(snippet.publishedAt),
+                        duration: parseDuration(video.contentDetails.duration),
+                        viewCount: parseInt(stats.viewCount) || 0,
+                        likeCount: parseInt(stats.likeCount) || 0,
+                        commentCount: parseInt(stats.commentCount) || 0,
+                        engagement: calculateEngagement(stats)
+                    };
+                });
+
+                sortResults();
+                showMessage(`${videosData.length}개의 비디오를 찾았습니다!`, 'success');
+
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('검색 중 오류가 발생했습니다. API 키를 확인해주세요.', 'error');
+                document.getElementById('resultsContainer').innerHTML = '';
+            }
+        }
+
+        function calculateEngagement(stats) {
+            const views = parseInt(stats.viewCount) || 0;
+            const likes = parseInt(stats.likeCount) || 0;
+            const comments = parseInt(stats.commentCount) || 0;
+
+            if (views === 0) return 0;
+
+            // 참여도 점수 계산 (좋아요 + 댓글*2) / 조회수 * 100
+            const engagement = ((likes + comments * 2) / views) * 100;
+            return Math.min(engagement, 100); // 최대 100점
+        }
+
+        function parseDuration(duration) {
+            const match = duration.match(/PT(\d+H)?(\d+M)?(\d+S)?/);
+            const hours = (match[1] || '').replace('H', '');
+            const minutes = (match[2] || '').replace('M', '');
+            const seconds = (match[3] || '').replace('S', '');
+
+            let result = '';
+            if (hours) result += hours + ':';
+            result += (minutes || '0').padStart(2, '0') + ':';
+            result += (seconds || '0').padStart(2, '0');
+
+            return result;
+        }
+
+        function sortResults() {
+            const sortBy = document.getElementById('sortBy').value;
+
+            const sortedVideos = [...videosData].sort((a, b) => {
+                switch(sortBy) {
+                    case 'viewCount':
+                        return b.viewCount - a.viewCount;
+                    case 'likeCount':
+                        return b.likeCount - a.likeCount;
+                    case 'commentCount':
+                        return b.commentCount - a.commentCount;
+                    case 'engagement':
+                        return b.engagement - a.engagement;
+                    case 'date':
+                        return b.publishedAt - a.publishedAt;
+                    default:
+                        return 0; // 관련성 (원래 순서 유지)
+                }
+            });
+
+            displayResults(sortedVideos);
+        }
+
+        function displayResults(videos) {
+            const container = document.getElementById('resultsContainer');
+
+            if (videos.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>검색 결과가 없습니다</h3>
+                        <p>다른 키워드로 검색해보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortBy = document.getElementById('sortBy').value;
+
+            container.innerHTML = `
+                <div class="results-header">
+                    <div class="results-count">
+                        <strong>${videos.length}</strong>개의 비디오 (정렬: ${getSortLabel(sortBy)})
+                    </div>
+                </div>
+                <div class="video-grid">
+                    ${videos.map(video => createVideoCard(video)).join('')}
+                </div>
+            `;
+        }
+
+        function getSortLabel(sortBy) {
+            const labels = {
+                'relevance': '관련성',
+                'viewCount': '조회수',
+                'likeCount': '좋아요',
+                'commentCount': '댓글 수',
+                'engagement': '참여도',
+                'date': '최신순'
+            };
+            return labels[sortBy] || '관련성';
+        }
+
+        function createVideoCard(video) {
+            const insights = getInsights(video);
+
+            return `
+                <div class="video-card" onclick="openVideo('${video.id}')">
+                    <div class="video-thumbnail">
+                        <img src="${video.thumbnail}" alt="${video.title}">
+                        <div class="video-duration">${video.duration}</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">${video.title}</div>
+                        <div class="video-channel">📺 ${video.channelTitle}</div>
+
+                        <div class="video-stats">
+                            <div class="stat-item">
+                                <span class="stat-icon">👁️</span>
+                                <span>${formatNumber(video.viewCount)} 조회</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">👍</span>
+                                <span>${formatNumber(video.likeCount)}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">💬</span>
+                                <span>${formatNumber(video.commentCount)}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-icon">📅</span>
+                                <span>${getTimeAgo(video.publishedAt)}</span>
+                            </div>
+                        </div>
+
+                        <div class="video-insights">
+                            <div class="insight-title">📊 인사이트</div>
+                            <div class="insight-metrics">
+                                ${insights.badges.join('')}
+                            </div>
+                            <div class="engagement-score">
+                                <span style="font-size: 0.85em; color: #6c757d;">참여도:</span>
+                                <div class="score-bar">
+                                    <div class="score-fill" style="width: ${video.engagement}%"></div>
+                                </div>
+                                <span class="score-text">${video.engagement.toFixed(1)}%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getInsights(video) {
+            const badges = [];
+
+            // 조회수 분석
+            if (video.viewCount > 1000000) {
+                badges.push('<span class="insight-badge badge-success">🔥 인기 영상</span>');
+            } else if (video.viewCount > 100000) {
+                badges.push('<span class="insight-badge badge-info">✨ 주목할만함</span>');
+            }
+
+            // 좋아요 비율 분석
+            const likeRatio = video.viewCount > 0 ? (video.likeCount / video.viewCount) * 100 : 0;
+            if (likeRatio > 5) {
+                badges.push('<span class="insight-badge badge-success">💖 높은 만족도</span>');
+            } else if (likeRatio > 2) {
+                badges.push('<span class="insight-badge badge-info">👍 좋은 반응</span>');
+            }
+
+            // 댓글 활동 분석
+            const commentRatio = video.viewCount > 0 ? (video.commentCount / video.viewCount) * 100 : 0;
+            if (commentRatio > 1) {
+                badges.push('<span class="insight-badge badge-primary">💬 활발한 토론</span>');
+            }
+
+            // 참여도 분석
+            if (video.engagement > 10) {
+                badges.push('<span class="insight-badge badge-success">⭐ 높은 참여도</span>');
+            } else if (video.engagement > 5) {
+                badges.push('<span class="insight-badge badge-warning">📈 좋은 참여도</span>');
+            }
+
+            // 최신성 분석
+            const daysSincePublish = (new Date() - video.publishedAt) / (1000 * 60 * 60 * 24);
+            if (daysSincePublish < 7) {
+                badges.push('<span class="insight-badge badge-info">🆕 최신</span>');
+            }
+
+            if (badges.length === 0) {
+                badges.push('<span class="insight-badge badge-warning">📊 일반</span>');
+            }
+
+            return { badges };
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+
+            const intervals = {
+                '년': 31536000,
+                '개월': 2592000,
+                '주': 604800,
+                '일': 86400,
+                '시간': 3600,
+                '분': 60
+            };
+
+            for (let [unit, secondsInUnit] of Object.entries(intervals)) {
+                const interval = Math.floor(seconds / secondsInUnit);
+                if (interval >= 1) {
+                    return `${interval}${unit} 전`;
+                }
+            }
+
+            return '방금 전';
+        }
+
+        function openVideo(videoId) {
+            window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+        }
+
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="${type}">${message}</div>`;
+
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        function showLoading() {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>검색 중입니다...</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
